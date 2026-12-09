@@ -395,7 +395,8 @@ func (r *ScalerReconciler) removeStatefulSet(sts appsv1.StatefulSet) (*ctrl.Resu
 	lg := log.FromContext(r.ctx)
 	lg.Info(fmt.Sprintf("Removing statefulset: %s", sts.Name))
 
-	if !r.instance.Spec.ConfMgmt.SmartScaler {
+	hasNoNodeToDrain := ptr.Deref(sts.Spec.Replicas, 1) == 0
+	if !r.instance.Spec.ConfMgmt.SmartScaler || hasNoNodeToDrain {
 		return r.client.ReconcileResource(&sts, reconciler.StateAbsent)
 	}
 
