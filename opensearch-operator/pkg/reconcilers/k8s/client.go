@@ -42,6 +42,7 @@ type K8sClient interface {
 	GetPod(name, namespace string) (corev1.Pod, error)
 	DeletePod(pod *corev1.Pod) error
 	// CRITEO: evict instead of delete so PodDisruptionBudgets are respected
+	DryRunEvictPod(pod *corev1.Pod) error
 	EvictPod(pod *corev1.Pod) error
 	ListPods(listOptions *client.ListOptions) (corev1.PodList, error)
 	GetPVC(name, namespace string) (corev1.PersistentVolumeClaim, error)
@@ -209,6 +210,11 @@ func (c K8sClientImpl) GetPod(name, namespace string) (corev1.Pod, error) {
 
 func (c K8sClientImpl) DeletePod(pod *corev1.Pod) error {
 	return c.Delete(c.ctx, pod)
+}
+
+// DryRunEvictPod checks the disruption budget without consuming it.
+func (c K8sClientImpl) DryRunEvictPod(pod *corev1.Pod) error {
+	return c.SubResource("eviction").Create(c.ctx, pod, &policyv1.Eviction{}, client.DryRunAll)
 }
 
 // CRITEO: Eviction API uses compare-and-swap against the PDB, closing the
