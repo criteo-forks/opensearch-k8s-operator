@@ -202,6 +202,17 @@ func (r *RollingRestartReconciler) restartStatefulSetPod(sts *appsv1.StatefulSet
 		return ctrl.Result{}, err
 	}
 
+	pod := &corev1.Pod{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      workingPod,
+			Namespace: sts.Namespace,
+		},
+	}
+	if err := r.client.DryRunEvictPod(pod); err != nil {
+		lg.Info("Eviction dry-run failed, will retry", "pod", workingPod, "reason", err.Error())
+		return ctrl.Result{Requeue: true, RequeueAfter: 10 * time.Second}, nil
+	}
+
 	lg.Info(fmt.Sprintf("Preparing to restart pod %s", workingPod))
 	ready, err = services.PreparePodForDelete(r.osClient, lg, workingPod, r.instance.Spec.General.DrainDataNodes, dataCount)
 	if err != nil {
@@ -216,12 +227,7 @@ func (r *RollingRestartReconciler) restartStatefulSetPod(sts *appsv1.StatefulSet
 
 	// CRITEO: Instead of using Delete, we use Eviction to help prevent race conditions
 	lg.Info(fmt.Sprintf("Evicting %s", workingPod))
-	err = r.client.EvictPod(&corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      workingPod,
-			Namespace: sts.Namespace,
-		},
-	})
+	err = r.client.EvictPod(pod)
 	if err != nil {
 		return ctrl.Result{}, err
 	}

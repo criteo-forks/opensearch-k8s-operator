@@ -561,6 +561,52 @@ func (_c *MockK8sClient_DeleteStatefulSet_Call) RunAndReturn(run func(*appsv1.St
 	return _c
 }
 
+// DryRunEvictPod provides a mock function with given fields: pod
+func (_m *MockK8sClient) DryRunEvictPod(pod *v1.Pod) error {
+	ret := _m.Called(pod)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DryRunEvictPod")
+	}
+
+	var r0 error
+	if rf, ok := ret.Get(0).(func(*v1.Pod) error); ok {
+		r0 = rf(pod)
+	} else {
+		r0 = ret.Error(0)
+	}
+
+	return r0
+}
+
+// MockK8sClient_DryRunEvictPod_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DryRunEvictPod'
+type MockK8sClient_DryRunEvictPod_Call struct {
+	*mock.Call
+}
+
+// DryRunEvictPod is a helper method to define mock.On call
+//   - pod *v1.Pod
+func (_e *MockK8sClient_Expecter) DryRunEvictPod(pod interface{}) *MockK8sClient_DryRunEvictPod_Call {
+	return &MockK8sClient_DryRunEvictPod_Call{Call: _e.mock.On("DryRunEvictPod", pod)}
+}
+
+func (_c *MockK8sClient_DryRunEvictPod_Call) Run(run func(pod *v1.Pod)) *MockK8sClient_DryRunEvictPod_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run(args[0].(*v1.Pod))
+	})
+	return _c
+}
+
+func (_c *MockK8sClient_DryRunEvictPod_Call) Return(_a0 error) *MockK8sClient_DryRunEvictPod_Call {
+	_c.Call.Return(_a0)
+	return _c
+}
+
+func (_c *MockK8sClient_DryRunEvictPod_Call) RunAndReturn(run func(*v1.Pod) error) *MockK8sClient_DryRunEvictPod_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // EvictPod provides a mock function with given fields: pod
 func (_m *MockK8sClient) EvictPod(pod *v1.Pod) error {
 	ret := _m.Called(pod)
